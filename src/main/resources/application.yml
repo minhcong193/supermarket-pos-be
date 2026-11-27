@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: supermarket-pos-backend
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:postgresql://localhost:5432/supermarket-pos
+    username: ${DB_USERNAME:postgre}
+    password: ${DB_PASSWORD:postgre}
+    hikari:
+      pool-name: Hikari
+      auto-commit: false
+  jpa:
+    show-sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+        order_by:
+          default_null_ordering: last
+        cache:
+          use_second_level_cache: false
+          region:
+            factory_class: org.hibernate.cache.ehcache.EhCacheRegionFactory
+        jdbc:
+          batch_size: 500
+          time_zone: Asia/Ho_Chi_Minh
+        id:
+          db_structure_naming_strategy: single
+          optimizer:
+            pooled:
+              preferred: none
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/supermaker-pos
+server:
+  port: 8084
+app:
+  r2:
+    endpoint: ${S3_API_ENDPOINT}
+    access-key: ${R2_ACCESS_KEY_ID}
+    secret-key: ${R2_SECRET_ACCESS_KEY}
+    region: "auto"
+    bucket-name: "supermarket-pos"
+    cdn-base-url: "https://pub-c5784bc86b244bdbab3dcb1c0899fa94.r2.dev"

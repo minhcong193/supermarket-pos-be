@@ -1,0 +1,71 @@
+services:
+
+  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: 'postgres:16'
+    container_name: posm-postgres
+    environment:
+      POSTGRES_DB: supermarket-pos
+      POSTGRES_USER: postgre
+      POSTGRES_PASSWORD: postgre
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgre -d supermarket-pos" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pos-network
+
+  # ─── Keycloak (OAuth2 / OIDC Identity Provider) ──────────────────────────────
+  keycloak:
+    image: 'quay.io/keycloak/keycloak:26.2'
+    container_name: pos-keycloak
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/supermarket-pos
+      KC_DB_USERNAME: postgre
+      KC_DB_PASSWORD: postgre
+      KC_DB_SCHEMA: keycloak
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_PORT: 8180
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - '8180:8180'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pos-network
+
+  # ─── Redis (Cache / Session) ────────────────────────────────────────────────
+  redis:
+    image: 'redis:7-alpine'
+    container_name: pos-redis
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pos-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  pos-network:
+    driver: bridge
