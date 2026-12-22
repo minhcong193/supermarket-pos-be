@@ -1,6 +1,6 @@
 services:
 
-  # ─── PostgreSQL (Khởi tạo sạch hoàn toàn mỗi lần start lại bằng tmpfs + init_database.sql) ─
+  # ─── PostgreSQL (Lưu dữ liệu bền vững trong volume postgres_data; dùng `docker compose down -v` để reset sạch) ─
   postgres:
     image: 'postgres:16'
     container_name: posm-postgres
@@ -10,9 +10,8 @@ services:
       POSTGRES_PASSWORD: postgre
     ports:
       - '5432:5432'
-    tmpfs:
-      - /var/lib/postgresql/data
     volumes:
+      - postgres_data:/var/lib/postgresql/data
       - ./src/main/resources/sql/init_database.sql:/docker-entrypoint-initdb.d/01-init-database.sql:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgre -d supermarket-pos" ]
@@ -71,6 +70,7 @@ services:
       - pos-network
 
 volumes:
+  postgres_data:
   redis_data:
 
 networks:

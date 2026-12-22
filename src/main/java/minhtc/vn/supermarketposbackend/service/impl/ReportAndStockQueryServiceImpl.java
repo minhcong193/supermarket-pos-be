@@ -33,6 +33,7 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
     private final SaleOrderItemRepository saleOrderItemRepository;
     private final SaleOrderPaymentRepository saleOrderPaymentRepository;
     private final ReturnOrderRepository returnOrderRepository;
+    private final ReturnOrderItemRepository returnOrderItemRepository;
     private final ReservedStockProvider reservedStockProvider;
     private final BranchAccessService branchAccessService;
     private final WorkShiftService workShiftService;
@@ -161,6 +162,7 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
     @Override
     public SalesReportResponse getSalesReport(Long branchId, LocalDate fromDate, LocalDate toDate) {
         Set<Long> branchIds = resolveScopeBranchIds(branchId);
+        boolean canViewCost = branchAccessService.canViewCost();
         LocalDateTime start = fromDate.atStartOfDay();
         LocalDateTime end = toDate.atTime(LocalTime.MAX);
 
@@ -180,7 +182,9 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
         long grossSales = 0;
 
         Map<String, Long> paymentTotals = new LinkedHashMap<>();
+        // bucket: [0]=orderCount, [1]=grossSales, [2]=totalRefunds, [3]=costOfGoodsSold
         Map<LocalDate, long[]> dailyAgg = new TreeMap<>();
+        Map<Long, LocalDate> validOrderDates = new HashMap<>();
 
         for (SaleOrder o : orders) {
             if (o.getStatus() == SaleOrderStatus.CANCELLED) {
@@ -195,7 +199,8 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
             grossSales += o.getTotalPayable();
 
             LocalDate day = o.getSoldAt().toLocalDate();
-            long[] bucket = dailyAgg.computeIfAbsent(day, d -> new long[3]);
+            validOrderDates.put(o.getId(), day);
+            long[] bucket = dailyAgg.computeIfAbsent(day, d -> new long[4]);
             bucket[0] += 1;
             bucket[1] += o.getTotalPayable();
 
@@ -207,17 +212,67 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
             }
         }
 
+        // Tổng tiền vốn hàng bán (tính theo baseQuantity * baseUnitCost của từng dòng bán)
+        long totalCostOfGoodsSold = 0;
+        if (!validOrderDates.isEmpty()) {
+            List<SaleOrderItem> soldItems = saleOrderItemRepository.findAllByOrderIdIn(validOrderDates.keySet());
+            for (SaleOrderItem item : soldItems) {
+                long lineCost = computeLineCost(item.getBaseQuantity(), item.getBaseUnitCost());
+                totalCostOfGoodsSold += lineCost;
+                LocalDate day = validOrderDates.get(item.getOrderId());
+                if (day != null) {
+                    dailyAgg.computeIfAbsent(day, d -> new long[4])[3] += lineCost;
+                }
+            }
+        }
+
         long totalRefunds = 0;
+        Map<Long, LocalDate> returnOrderDates = new HashMap<>();
         for (ReturnOrder r : returns) {
             totalRefunds += r.getTotalRefund();
             LocalDate day = r.getCreatedAt().toLocalDate();
-            long[] bucket = dailyAgg.computeIfAbsent(day, d -> new long[3]);
+            returnOrderDates.put(r.getId(), day);
+            long[] bucket = dailyAgg.computeIfAbsent(day, d -> new long[4]);
             bucket[2] += r.getTotalRefund();
         }
 
+        // Trừ tiền vốn của hàng đã hoàn trả trong kỳ
+        if (!returnOrderDates.isEmpty()) {
+            List<ReturnOrderItem> returnedItems = returnOrderItemRepository.findAllByReturnOrderIdIn(returnOrderDates.keySet());
+            for (ReturnOrderItem rItem : returnedItems) {
+                long returnCost = computeLineCost(rItem.getBaseQuantity(), rItem.getBaseUnitCost());
+                totalCostOfGoodsSold -= returnCost;
+                LocalDate day = returnOrderDates.get(rItem.getReturnOrderId());
+                if (day != null) {
+                    dailyAgg.computeIfAbsent(day, d -> new long[4])[3] -= returnCost;
+                }
+            }
+        }
+
+        long netRevenue = grossSales - totalRefunds;
+        long grossProfit = netRevenue - totalCostOfGoodsSold;
+        double grossMarginPercent = computeMarginPercent(grossProfit, netRevenue);
+        long averageOrderValue = completedCount > 0
+                ? Math.round((double) netRevenue / completedCount)
+                : 0L;
+
         List<SalesReportResponse.DailySummary> dailyList = dailyAgg.entrySet().stream()
-                .map(e -> new SalesReportResponse.DailySummary(
-                        e.getKey(), e.getValue()[0], e.getValue()[1], e.getValue()[2], e.getValue()[1] - e.getValue()[2]))
+                .map(e -> {
+                    long[] b = e.getValue();
+                    long dayNetRevenue = b[1] - b[2];
+                    long dayCost = b[3];
+                    long dayProfit = dayNetRevenue - dayCost;
+                    return new SalesReportResponse.DailySummary(
+                            e.getKey(),
+                            b[0],
+                            b[1],
+                            b[2],
+                            dayNetRevenue,
+                            canViewCost ? dayCost : null,
+                            canViewCost ? dayProfit : null,
+                            canViewCost ? computeMarginPercent(dayProfit, dayNetRevenue) : null
+                    );
+                })
                 .toList();
 
         return new SalesReportResponse(
@@ -232,7 +287,11 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
                 totalRounding,
                 grossSales,
                 totalRefunds,
-                grossSales - totalRefunds,
+                netRevenue,
+                canViewCost ? totalCostOfGoodsSold : null,
+                canViewCost ? grossProfit : null,
+                canViewCost ? grossMarginPercent : null,
+                averageOrderValue,
                 paymentTotals,
                 dailyList
         );
@@ -244,6 +303,7 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
         if (branchIds.isEmpty()) {
             return List.of();
         }
+        boolean canViewCost = branchAccessService.canViewCost();
         LocalDateTime start = fromDate.atStartOfDay();
         LocalDateTime end = toDate.atTime(LocalTime.MAX);
 
@@ -265,18 +325,28 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
             BigDecimal netQty = item.getQuantity().subtract(item.getReturnedQuantity());
             BigDecimal netBaseQty = netQty.multiply(BigDecimal.valueOf(item.getConversionRate()));
             long netRev = item.getLineRefundableTotal() - item.getRefundedAmount();
+            long netCost = computeLineCost(netBaseQty, item.getBaseUnitCost());
 
             ProductSalesAgg agg = aggMap.computeIfAbsent(
                     item.getProductId(),
                     k -> new ProductSalesAgg(item.getProductId(), item.getProductSku(), item.getProductName()));
             agg.baseQty = agg.baseQty.add(netBaseQty);
             agg.netRevenue += netRev;
+            agg.costOfGoodsSold += netCost;
         }
 
         return aggMap.values().stream()
                 .sorted(Comparator.comparingLong((ProductSalesAgg a) -> a.netRevenue).reversed())
                 .limit(Math.max(1, limit))
-                .map(a -> new TopProductReportResponse(a.productId, a.sku, a.name, a.baseQty, a.netRevenue))
+                .map(a -> new TopProductReportResponse(
+                        a.productId,
+                        a.sku,
+                        a.name,
+                        a.baseQty,
+                        a.netRevenue,
+                        canViewCost ? a.costOfGoodsSold : null,
+                        canViewCost ? (a.netRevenue - a.costOfGoodsSold) : null
+                ))
                 .toList();
     }
 
@@ -373,12 +443,32 @@ public class ReportAndStockQueryServiceImpl implements ReportAndStockQueryServic
                 .collect(Collectors.toMap(Product::getId, Function.identity()));
     }
 
+    private long computeLineCost(BigDecimal baseQuantity, Long baseUnitCost) {
+        if (baseQuantity == null || baseUnitCost == null || baseUnitCost == 0L) {
+            return 0L;
+        }
+        return baseQuantity.multiply(BigDecimal.valueOf(baseUnitCost))
+                .setScale(0, RoundingMode.HALF_UP)
+                .longValue();
+    }
+
+    private double computeMarginPercent(long grossProfit, long netRevenue) {
+        if (netRevenue <= 0L) {
+            return 0.0;
+        }
+        return BigDecimal.valueOf(grossProfit)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(BigDecimal.valueOf(netRevenue), 2, RoundingMode.HALF_UP)
+                .doubleValue();
+    }
+
     private static final class ProductSalesAgg {
         final Long productId;
         final String sku;
         final String name;
         BigDecimal baseQty = BigDecimal.ZERO;
         long netRevenue = 0L;
+        long costOfGoodsSold = 0L;
 
         ProductSalesAgg(Long productId, String sku, String name) {
             this.productId = productId;

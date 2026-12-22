@@ -3,6 +3,7 @@ package minhtc.vn.supermarketposbackend;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
 import minhtc.vn.supermarketposbackend.dto.request.ReasonRequest;
+import minhtc.vn.supermarketposbackend.dto.response.SalesReportResponse;
 import minhtc.vn.supermarketposbackend.dto.response.StockAvailabilityResponse;
 import minhtc.vn.supermarketposbackend.dto.response.StocktakeResponse;
 import minhtc.vn.supermarketposbackend.entity.*;
@@ -19,6 +20,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +65,16 @@ class WarehouseAndReportSrsTests {
 
     @InjectMocks
     private DisposalNoteServiceImpl disposalNoteService;
+
+    @Mock private SaleOrderRepository saleOrderRepository;
+    @Mock private SaleOrderItemRepository saleOrderItemRepository;
+    @Mock private SaleOrderPaymentRepository saleOrderPaymentRepository;
+    @Mock private ReturnOrderRepository returnOrderRepository;
+    @Mock private ReturnOrderItemRepository returnOrderItemRepository;
+    @Mock private WorkShiftService workShiftService;
+
+    @InjectMocks
+    private ReportAndStockQueryServiceImpl reportAndStockQueryService;
 
     @Test
     void ac13_movingWeightedAverageCost_10At8000Plus20At9500_equals9000AndBalance30() {
@@ -176,5 +189,44 @@ class WarehouseAndReportSrsTests {
         assertFalse(json.contains("averageCost"), "averageCost must be omitted from JSON");
         assertFalse(json.contains("stockValue"), "stockValue must be omitted from JSON");
         assertTrue(json.contains("\"availableQuantity\":25"));
+    }
+
+    @Test
+    void salesReport_computesCogsGrossProfitMarginAndAverageOrderValue() {
+        Branch branch = Branch.builder().id(1L).code("CN01").name("Chi nhánh mặc định").build();
+        LocalDate today = LocalDate.now();
+        LocalDateTime soldAt = today.atTime(10, 0);
+
+        SaleOrder order = SaleOrder.builder()
+                .id(100L).code("HD000001").branchId(1L).status(SaleOrderStatus.COMPLETED)
+                .subtotal(238_000L).orderDiscountAmount(0L).totalTax(0L).roundingAmount(0L)
+                .totalPayable(238_000L).changeAmount(0L).soldAt(soldAt).build();
+        SaleOrderItem item = SaleOrderItem.builder()
+                .id(101L).orderId(100L).productId(10L).productUnitId(100L)
+                .productName("Sữa").unitName("Hộp").conversionRate(1)
+                .quantity(BigDecimal.valueOf(2)).baseQuantity(BigDecimal.valueOf(2))
+                .baseUnitCost(80_000L).lineRefundableTotal(238_000L).build();
+        SaleOrderPayment payment = SaleOrderPayment.builder()
+                .id(102L).orderId(100L).method(PaymentMethod.CASH).amount(238_000L).build();
+
+        when(branchAccessService.resolveAndVerifyBranchForRequest(1L)).thenReturn(branch);
+        when(branchAccessService.canViewCost()).thenReturn(true);
+        when(saleOrderRepository.findAllByBranchIdInAndSoldAtBetweenOrderBySoldAtDesc(any(), any(), any()))
+                .thenReturn(List.of(order));
+        when(saleOrderItemRepository.findAllByOrderIdIn(any())).thenReturn(List.of(item));
+        when(saleOrderPaymentRepository.findAllByOrderIdOrderByIdAsc(100L)).thenReturn(List.of(payment));
+        when(returnOrderRepository.findAllByBranchIdInAndCreatedAtBetweenOrderByCreatedAtDesc(any(), any(), any()))
+                .thenReturn(List.of());
+
+        SalesReportResponse res = reportAndStockQueryService.getSalesReport(1L, today, today);
+        assertEquals(1L, res.completedOrderCount());
+        assertEquals(238_000L, res.netRevenue());
+        assertEquals(160_000L, res.costOfGoodsSold());
+        assertEquals(78_000L, res.grossProfit());
+        assertEquals(32.77, res.grossMarginPercent());
+        assertEquals(238_000L, res.averageOrderValue());
+        assertEquals(1, res.dailyBreakdown().size());
+        assertEquals(160_000L, res.dailyBreakdown().getFirst().costOfGoodsSold());
+        assertEquals(78_000L, res.dailyBreakdown().getFirst().grossProfit());
     }
 }

@@ -40,4 +40,8 @@ public class Action extends BaseAuditEntity {
     @Size(max = 255, message = "Description must not exceed 255 characters")
     @Column(name = "description", length = 255)
     private String description;
+
+    public void me() {
+    }
+
 }
