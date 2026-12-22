@@ -1,0 +1,610 @@
+/* ============================================================================
+   Sổ Bán Hàng POS — Keycloak Custom Login Theme
+   Đồng bộ design system từ docs/prototype.html (dark ledger + light canvas)
+   ============================================================================ */
+
+:root {
+    --bg: #F2F4F8;
+    --surface: #FFFFFF;
+    --sunken: #E8ECF3;
+    --line: #D5DCE7;
+    --line-strong: #B6C1D2;
+    --fg: #131C2E;
+    --muted: #56627A;
+    --faint: #818CA3;
+    --accent: #1E4FA3;
+    --accent-hover: #193F85;
+    --accent-weak: #DDE7F7;
+    --accent-fg: #FFFFFF;
+    --good: #1B7A45;
+    --good-bg: #DDF2E5;
+    --warn: #955400;
+    --warn-bg: #FBEBD2;
+    --bad: #B42318;
+    --bad-bg: #FBE3E0;
+    --info: #0E6E8C;
+    --info-bg: #DDF0F5;
+    --side-bg: #0F1B33;
+    --side-fg: #B7C4DD;
+    --side-active: #1D2F52;
+    --side-strong: #FFFFFF;
+    --side-muted: #7486A8;
+    --shadow: 0 12px 32px rgba(15, 27, 51, 0.14);
+    --f-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --r: 10px;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0C111C;
+        --surface: #141B29;
+        --sunken: #1A2335;
+        --line: #28334A;
+        --line-strong: #37445E;
+        --fg: #E3E9F3;
+        --muted: #97A3BA;
+        --faint: #6D7A92;
+        --accent: #6E9BEA;
+        --accent-hover: #86ADF0;
+        --accent-weak: #172845;
+        --accent-fg: #08101F;
+        --good: #55C98B;
+        --good-bg: #15321F;
+        --warn: #E3A441;
+        --warn-bg: #3A2A10;
+        --bad: #F2766B;
+        --bad-bg: #3D1A17;
+        --info: #5FC0D6;
+        --info-bg: #12303A;
+        --side-bg: #080D17;
+        --side-fg: #9DAAC4;
+        --side-active: #16243F;
+        --side-strong: #FFFFFF;
+        --side-muted: #5D6C88;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        color-scheme: dark;
+    }
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--f-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Split Shell (dark ledger sidebar + light canvas) ---------- */
+.pos-auth-shell {
+    display: grid;
+    grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.pos-auth-aside {
+    background: var(--side-bg);
+    color: var(--side-fg);
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    position: relative;
+    overflow: hidden;
+}
+
+.pos-auth-aside::after {
+    content: "";
+    position: absolute;
+    inset: auto -80px -80px auto;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(30, 79, 163, 0.28), transparent 70%);
+    pointer-events: none;
+}
+
+.pos-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pos-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    flex: none;
+    box-shadow: 0 6px 16px rgba(30, 79, 163, 0.35);
+}
+
+.pos-brand-name {
+    color: var(--side-strong);
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.pos-brand-sub {
+    color: var(--side-muted);
+    font-size: 12.5px;
+}
+
+.pos-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pos-hero h1 {
+    margin: 0;
+    color: var(--side-strong);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.pos-hero p {
+    margin: 0;
+    color: var(--side-fg);
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.pos-features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pos-feature {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pos-feature-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--side-active);
+    color: #93B4F2;
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.pos-feature-title {
+    color: var(--side-strong);
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 2px;
+}
+
+.pos-feature-desc {
+    color: var(--side-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.pos-aside-foot {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--side-muted);
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Main Form Canvas ---------- */
+.pos-auth-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    position: relative;
+}
+
+.pos-locale-bar {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    display: flex;
+    gap: 6px;
+}
+
+.pos-locale-pill {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.pos-locale-pill:hover {
+    background: var(--sunken);
+    color: var(--fg);
+    text-decoration: none;
+}
+
+.pos-locale-pill.active {
+    background: var(--accent-weak);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.pos-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 28px;
+    box-shadow: var(--shadow);
+}
+
+.pos-card-header {
+    margin-bottom: 22px;
+}
+
+.pos-card-header h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--fg);
+    line-height: 1.25;
+}
+
+.pos-card-header p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+}
+
+/* ---------- Alerts / Banners ---------- */
+.pos-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 18px;
+}
+
+.pos-alert svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.pos-alert.error {
+    background: var(--bad-bg);
+    color: var(--bad);
+}
+
+.pos-alert.warning {
+    background: var(--warn-bg);
+    color: var(--warn);
+}
+
+.pos-alert.success {
+    background: var(--good-bg);
+    color: var(--good);
+}
+
+.pos-alert.info {
+    background: var(--info-bg);
+    color: var(--info);
+}
+
+/* ---------- Form Controls (matching prototype.html) ---------- */
+.pos-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pos-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pos-field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.pos-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.pos-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pos-input {
+    height: 42px;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--f-ui);
+    font-size: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pos-input.has-toggle {
+    padding-right: 42px;
+}
+
+.pos-input::placeholder {
+    color: var(--faint);
+}
+
+.pos-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-weak);
+}
+
+.pos-input[aria-invalid="true"] {
+    border-color: var(--bad);
+}
+
+.pos-pwd-toggle {
+    position: absolute;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.pos-pwd-toggle:hover {
+    background: var(--sunken);
+    color: var(--fg);
+}
+
+.pos-field-error {
+    font-size: 12.5px;
+    color: var(--bad);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pos-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.pos-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 400 !important;
+    user-select: none;
+}
+
+.pos-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.pos-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--f-ui);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.pos-btn:hover {
+    background: var(--sunken);
+}
+
+.pos-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+}
+
+.pos-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.pos-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pos-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.pos-back-link {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.pos-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.pos-divider::before,
+.pos-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.pos-social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pos-info-box {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.pos-attempted-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--sunken);
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+/* ---------- Fallback styling for inherited Keycloak screens (OTP, etc.) ---------- */
+.pos-card input[type="text"]:not(.pos-input),
+.pos-card input[type="password"]:not(.pos-input),
+.pos-card input[type="email"]:not(.pos-input) {
+    height: 42px;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--f-ui);
+    font-size: 14px;
+}
+
+.pos-card input[type="submit"],
+.pos-card button[type="submit"] {
+    cursor: pointer;
+}
+
+/* ---------- Responsive (mobile / tablet <= 900px) ---------- */
+@media (max-width: 900px) {
+    .pos-auth-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .pos-auth-aside {
+        padding: 18px 20px;
+        gap: 0;
+    }
+
+    .pos-hero,
+    .pos-features,
+    .pos-aside-foot {
+        display: none;
+    }
+
+    .pos-auth-main {
+        padding: 24px 16px 32px;
+        justify-content: flex-start;
+    }
+
+    .pos-locale-bar {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: 16px;
+    }
+
+    .pos-card {
+        padding: 24px 20px;
+    }
+}

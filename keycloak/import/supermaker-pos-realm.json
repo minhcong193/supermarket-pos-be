@@ -1,0 +1,64 @@
+{
+  "realm": "supermaker-pos",
+  "displayName": "Sổ Bán Hàng",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "loginTheme": "pos-theme",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "vi",
+    "en"
+  ],
+  "defaultLocale": "vi",
+  "clients": [
+    {
+      "clientId": "pos-web",
+      "name": "Sổ Bán Hàng POS Web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200",
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:3000/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "+"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:4200/*##http://localhost:3000/*##http://localhost:5173/*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "pos_admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Quản trị",
+      "lastName": "Hệ thống",
+      "email": "pos_admin@sobanhang.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "PosAdmin@123",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

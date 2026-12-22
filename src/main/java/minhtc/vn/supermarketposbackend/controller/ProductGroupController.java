@@ -51,7 +51,9 @@ public class ProductGroupController extends BaseController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('product.delete')")
-    public ResponseEntity<BaseResponse<ProductGroup>> delete(@PathVariable Long id) {
-        return success(productGroupService.delete(id));
+    public ResponseEntity<BaseResponse<ProductGroup>> delete(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long transferToGroupId) {
+        return success(productGroupService.delete(id, transferToGroupId));
     }
 }

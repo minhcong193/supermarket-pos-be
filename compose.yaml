@@ -1,6 +1,6 @@
 services:
 
-  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
+  # ─── PostgreSQL (Khởi tạo sạch hoàn toàn mỗi lần start lại bằng tmpfs + init_database.sql) ─
   postgres:
     image: 'postgres:16'
     container_name: posm-postgres
@@ -10,35 +10,43 @@ services:
       POSTGRES_PASSWORD: postgre
     ports:
       - '5432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./src/main/resources/sql/init_database.sql:/docker-entrypoint-initdb.d/01-init-database.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U postgre -d supermarket-pos" ]
-      interval: 10s
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgre -d supermarket-pos" ]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
     networks:
       - pos-network
 
-  # ─── Keycloak (OAuth2 / OIDC Identity Provider) ──────────────────────────────
+  # ─── Keycloak (OAuth2 / OIDC Identity Provider + Auto-import Realm & POS Theme) ────────────
   keycloak:
     image: 'quay.io/keycloak/keycloak:26.2'
     container_name: pos-keycloak
-    command: start-dev
+    command: start-dev --import-realm
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/supermarket-pos
       KC_DB_USERNAME: postgre
       KC_DB_PASSWORD: postgre
       KC_DB_SCHEMA: keycloak
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HTTP_PORT: 8180
       KC_HOSTNAME_STRICT: "false"
       KC_HOSTNAME_STRICT_HTTPS: "false"
       KC_HTTP_ENABLED: "true"
+      KC_SPI_THEME_STATIC_MAX_AGE: -1
+      KC_SPI_THEME_CACHE_THEMES: "false"
+      KC_SPI_THEME_CACHE_TEMPLATES: "false"
     ports:
       - '8180:8180'
+    volumes:
+      - ./keycloak/themes/pos-theme:/opt/keycloak/themes/pos-theme
+      - ./keycloak/import:/opt/keycloak/data/import:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -63,7 +71,6 @@ services:
       - pos-network
 
 volumes:
-  postgres_data:
   redis_data:
 
 networks:

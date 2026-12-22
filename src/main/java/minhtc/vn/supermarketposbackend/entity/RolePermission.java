@@ -38,8 +38,4 @@ public class RolePermission extends BaseAuditEntity {
     @NotNull(message = "Action ID must not be null")
     @Column(name = "action_id", nullable = false)
     private Long actionId;
-
-    @Column(name = "active")
-    @Builder.Default
-    private Boolean active = true;
 }

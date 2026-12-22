@@ -45,4 +45,12 @@ public class SecurityContextUtils {
         return Optional.ofNullable(getAuthentication())
                 .map(Authentication::getName);
     }
+
+    public boolean hasAuthority(String authority) {
+        if (authority == null || authority.isBlank()) {
+            return false;
+        }
+        return getAuthorities().stream()
+                .anyMatch(a -> authority.equals(a.getAuthority()));
+    }
 }

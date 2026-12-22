@@ -12,6 +12,8 @@ public record ProductGroupUpdateRequest(
 
         String description,
 
-        Boolean active
+        Boolean active,
+
+        Long version
 ) {
 }

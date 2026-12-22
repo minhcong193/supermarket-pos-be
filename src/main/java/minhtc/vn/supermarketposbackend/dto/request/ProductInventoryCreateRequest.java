@@ -9,6 +9,8 @@ public record ProductInventoryCreateRequest(
         @NotNull(message = "PRODUCT_ID_NOTNULL")
         Long productId,
 
+        Long branchId,
+
         @NotNull(message = "QUANTITY_ON_HAND_NOTNULL")
         BigDecimal quantityOnHand,
 

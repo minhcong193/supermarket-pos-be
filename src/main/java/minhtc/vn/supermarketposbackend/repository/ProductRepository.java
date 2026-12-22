@@ -21,6 +21,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findAllByGroupId(Long groupId);
 
+    long countByGroupId(Long groupId);
+
     List<Product> findAllByActiveTrue();
 
     @Query(

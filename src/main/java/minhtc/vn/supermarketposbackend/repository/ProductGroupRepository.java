@@ -16,5 +16,9 @@ public interface ProductGroupRepository extends JpaRepository<ProductGroup, Long
 
     List<ProductGroup> findAllByParentId(Long parentId);
 
+    boolean existsByParentId(Long parentId);
+
+    boolean existsByParentIdAndActiveTrue(Long parentId);
+
     List<ProductGroup> findAllByActiveTrue();
 }

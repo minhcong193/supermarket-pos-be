@@ -8,7 +8,13 @@ import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "product_inventory")
+@Table(
+        name = "product_inventory",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_product_inventory_product_branch",
+                columnNames = {"product_id", "branch_id"}
+        )
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,10 +27,15 @@ public class ProductInventory extends BaseAuditEntity {
     @SequenceGenerator(name = "product_inventory_seq", sequenceName = "product_inventory_id_seq", allocationSize = 1)
     private Long id;
 
-    /** FK → product.id (UNIQUE, ID only, no object reference) */
+    /** FK → product.id (ID only, no object reference) */
     @NotNull(message = "Product ID must not be null")
-    @Column(name = "product_id", nullable = false, unique = true)
+    @Column(name = "product_id", nullable = false)
     private Long productId;
+
+    /** FK → branch.id (tồn kho theo từng chi nhánh - HH-01 & HT-04) */
+    @NotNull(message = "Branch ID must not be null")
+    @Column(name = "branch_id", nullable = false)
+    private Long branchId;
 
     @NotNull(message = "Quantity on hand must not be null")
     @Column(name = "quantity_on_hand", nullable = false, precision = 19, scale = 3)

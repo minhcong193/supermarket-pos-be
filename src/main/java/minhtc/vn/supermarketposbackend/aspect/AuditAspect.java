@@ -159,7 +159,7 @@ public class AuditAspect {
                 continue;
             }
             if (isPhoneNumberFieldName(fieldName)) {
-                sanitizedNode.put(fieldName, maskPhone(value.asText()));
+                sanitizedNode.put(fieldName, value == null || value.isNull() ? null : maskPhone(value.asText()));
                 continue;
             }
             sanitizedNode.put(fieldName, sanitize(value));
@@ -190,9 +190,9 @@ public class AuditAspect {
         String normalized = fieldName.toLowerCase(Locale.ROOT);
 
         return normalized.equals("phone")
-                || normalized.equals("phoneNumber")
+                || normalized.equals("phonenumber")
                 || normalized.equals("mobile")
-                || normalized.equals("mobileNumber");
+                || normalized.equals("mobilenumber");
     }
 
     /*

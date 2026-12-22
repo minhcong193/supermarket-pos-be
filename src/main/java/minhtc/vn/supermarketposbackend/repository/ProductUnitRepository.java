@@ -14,9 +14,13 @@ public interface ProductUnitRepository extends JpaRepository<ProductUnit, Long> 
 
     List<ProductUnit> findAllByProductIdAndActiveTrue(Long productId);
 
+    List<ProductUnit> findAllByProductIdInAndActiveTrue(List<Long> productIds);
+
     List<ProductUnit> findAllByUnitId(Long unitId);
 
     Optional<ProductUnit> findByBarcode(String barcode);
+
+    List<ProductUnit> findAllByBarcodeContainingIgnoreCase(String barcodeFragment);
 
     boolean existsByBarcode(String barcode);
 
@@ -24,9 +28,15 @@ public interface ProductUnitRepository extends JpaRepository<ProductUnit, Long> 
 
     boolean existsByProductIdAndUnitIdAndActiveTrue(Long productId, Long unitId);
 
+    boolean existsByProductIdAndConversionRateAndActiveTrue(Long productId, Integer conversionRate);
+
+    long countByProductIdAndIsBaseUnitFalseAndActiveTrue(Long productId);
+
     Optional<ProductUnit> findByProductIdAndIsBaseUnitTrueAndActiveTrue(Long productId);
 
     Optional<ProductUnit> findByProductIdAndIsDefaultSaleTrueAndActiveTrue(Long productId);
 
     Optional<ProductUnit> findByProductIdAndIsDefaultStockInUnitTrueAndActiveTrue(Long productId);
+
+    void deleteAllByProductId(Long productId);
 }

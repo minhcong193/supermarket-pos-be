@@ -16,5 +16,9 @@ public interface ProductGroupService {
 
     ProductGroup update(Long id, ProductGroupUpdateRequest request);
 
-    ProductGroup delete(Long id);
+    ProductGroup delete(Long id, Long transferToGroupId);
+
+    default ProductGroup delete(Long id) {
+        return delete(id, null);
+    }
 }

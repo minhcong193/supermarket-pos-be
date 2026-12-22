@@ -25,6 +25,8 @@ public record ProductUnitUpdateRequest(
 
         Boolean isDefaultStockInUnit,
 
-        Boolean active
+        Boolean active,
+
+        Long version
 ) {
 }

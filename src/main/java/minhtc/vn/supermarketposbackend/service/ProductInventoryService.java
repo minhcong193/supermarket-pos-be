@@ -1,22 +1,32 @@
 package minhtc.vn.supermarketposbackend.service;
 
+import minhtc.vn.supermarketposbackend.dto.request.ProductCostUpdateRequest;
 import minhtc.vn.supermarketposbackend.dto.request.ProductInventoryCreateRequest;
 import minhtc.vn.supermarketposbackend.dto.request.ProductInventoryUpdateRequest;
+import minhtc.vn.supermarketposbackend.dto.response.ProductInventoryResponse;
 import minhtc.vn.supermarketposbackend.entity.ProductInventory;
 
 import java.util.List;
 
 public interface ProductInventoryService {
 
-    List<ProductInventory> findAll();
+    List<ProductInventoryResponse> findAll();
 
-    ProductInventory findById(Long id);
+    ProductInventoryResponse findById(Long id);
 
-    ProductInventory findByProductId(Long productId);
+    ProductInventoryResponse findByProductId(Long productId, Long branchId);
 
-    ProductInventory create(ProductInventoryCreateRequest request);
+    List<ProductInventoryResponse> findAllByProductIdAcrossBranches(Long productId);
 
-    ProductInventory update(Long id, ProductInventoryUpdateRequest request);
+    List<ProductInventoryResponse> findAllByBranchId(Long branchId, boolean hasStockOnly);
+
+    ProductInventory getOrCreateEntity(Long productId, Long branchId);
+
+    ProductInventoryResponse create(ProductInventoryCreateRequest request);
+
+    ProductInventoryResponse update(Long id, ProductInventoryUpdateRequest request);
+
+    ProductInventoryResponse updateAverageCost(Long inventoryId, ProductCostUpdateRequest request);
 
     ProductInventory delete(Long id);
 }
