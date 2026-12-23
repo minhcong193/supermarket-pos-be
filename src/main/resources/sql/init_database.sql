@@ -755,6 +755,43 @@ CREATE TABLE IF NOT EXISTS sale_order_payment (
     CONSTRAINT chk_sale_order_payment_method CHECK (method IN ('CASH', 'BANK_TRANSFER', 'CARD', 'EWALLET'))
 );
 
+CREATE SEQUENCE IF NOT EXISTS sepay_payment_intent_id_seq
+    AS BIGINT START WITH 1 INCREMENT BY 1 MINVALUE 1;
+
+CREATE TABLE IF NOT EXISTS sepay_payment_intent (
+    id                   BIGINT       NOT NULL DEFAULT nextval('sepay_payment_intent_id_seq'),
+    payment_code         VARCHAR(32)  NOT NULL,
+    idempotency_key      VARCHAR(100) NOT NULL,
+    branch_id            BIGINT       NOT NULL,
+    shift_id             BIGINT,
+    created_by_username  VARCHAR(100) NOT NULL,
+    expected_amount      BIGINT       NOT NULL,
+    amount_in            BIGINT,
+    status               VARCHAR(24)  NOT NULL DEFAULT 'PENDING',
+    qr_url               TEXT         NOT NULL,
+    order_payload_json   TEXT         NOT NULL,
+    sepay_transaction_id BIGINT,
+    reference_code       VARCHAR(100),
+    order_id             BIGINT,
+    error_message        TEXT,
+    expires_at           TIMESTAMP    NOT NULL,
+    paid_at              TIMESTAMP,
+    version              BIGINT       NOT NULL DEFAULT 0,
+    created_by           VARCHAR(100) NOT NULL,
+    created_at           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by           VARCHAR(100),
+    updated_at           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT pk_sepay_payment_intent PRIMARY KEY (id),
+    CONSTRAINT fk_sepay_intent_branch FOREIGN KEY (branch_id) REFERENCES branch (id) ON DELETE RESTRICT,
+    CONSTRAINT uq_sepay_intent_payment_code UNIQUE (payment_code),
+    CONSTRAINT uq_sepay_intent_idempotency_key UNIQUE (idempotency_key),
+    CONSTRAINT uq_sepay_intent_tx_id UNIQUE (sepay_transaction_id),
+    CONSTRAINT chk_sepay_intent_status CHECK (status IN ('PENDING', 'PROCESSING', 'PAID', 'FAILED', 'EXPIRED', 'CANCELLED'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sepay_intent_status_expires ON sepay_payment_intent (status, expires_at);
+
 CREATE TABLE IF NOT EXISTS return_order (
     id                     BIGINT       NOT NULL DEFAULT nextval('return_order_id_seq'),
     code                   VARCHAR(30)  NOT NULL,

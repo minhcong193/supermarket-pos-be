@@ -1,6 +1,6 @@
 {
   "realm": "supermaker-pos",
-  "displayName": "Sổ Bán Hàng",
+  "displayName": "HX POS",
   "enabled": true,
   "sslRequired": "none",
   "registrationAllowed": false,
@@ -18,7 +18,7 @@
   "clients": [
     {
       "clientId": "pos-web",
-      "name": "Sổ Bán Hàng POS Web",
+      "name": "HX POS Web",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": true,

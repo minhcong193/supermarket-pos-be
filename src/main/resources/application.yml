@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: supermarket-pos-backend
   datasource:
@@ -44,3 +46,11 @@ app:
     region: "auto"
     bucket-name: "supermarket-pos"
     cdn-base-url: "https://pub-c5784bc86b244bdbab3dcb1c0899fa94.r2.dev"
+  sepay:
+    bank-code: ${SEPAY_BANK_CODE:TCB}
+    account-number: ${SEPAY_ACCOUNT_NUMBER:123}
+    account-name: ${SEPAY_ACCOUNT_NAME:name}
+    webhook-api-key: ${SEPAY_WEBHOOK_API_KEY:}
+    code-prefix: ${SEPAY_CODE_PREFIX:POS}
+    qr-template: ${SEPAY_QR_TEMPLATE:compact}
+    intent-ttl-minutes: ${SEPAY_INTENT_TTL_MINUTES:10}

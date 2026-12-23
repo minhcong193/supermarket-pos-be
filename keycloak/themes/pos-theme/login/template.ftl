@@ -33,65 +33,14 @@
 </head>
 <body class="${bodyClass}">
 <div class="pos-auth-shell">
-    <!-- Left dark ledger branding panel (synced with docs/prototype.html) -->
+    <!-- Left dark ledger branding panel -->
     <aside class="pos-auth-aside">
         <div class="pos-brand">
-            <div class="pos-brand-mark" aria-hidden="true">SB</div>
+            <div class="pos-brand-mark" aria-hidden="true">HX</div>
             <div>
                 <div class="pos-brand-name">${msg("posBrandName")}</div>
                 <div class="pos-brand-sub">${msg("posBrandTagline")}</div>
             </div>
-        </div>
-
-        <div class="pos-hero">
-            <h1>${msg("posHeroTitle")}</h1>
-            <p>${msg("posHeroDesc")}</p>
-        </div>
-
-        <div class="pos-features">
-            <div class="pos-feature">
-                <div class="pos-feature-ic" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9" cy="20" r="1.5"/>
-                        <circle cx="18" cy="20" r="1.5"/>
-                        <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.5L21 8H6"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="pos-feature-title">${msg("posFeature1Title")}</div>
-                    <div class="pos-feature-desc">${msg("posFeature1Desc")}</div>
-                </div>
-            </div>
-
-            <div class="pos-feature">
-                <div class="pos-feature-ic" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/>
-                        <path d="M4 7.5 12 12l8-4.5M12 12v9"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="pos-feature-title">${msg("posFeature2Title")}</div>
-                    <div class="pos-feature-desc">${msg("posFeature2Desc")}</div>
-                </div>
-            </div>
-
-            <div class="pos-feature">
-                <div class="pos-feature-ic" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="11" width="16" height="10" rx="2"/>
-                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="pos-feature-title">${msg("posFeature3Title")}</div>
-                    <div class="pos-feature-desc">${msg("posFeature3Desc")}</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="pos-aside-foot">
-            ${msg("posFooterNote")}
         </div>
     </aside>
 

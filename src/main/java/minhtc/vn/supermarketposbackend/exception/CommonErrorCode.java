@@ -188,7 +188,8 @@ public enum CommonErrorCode {
     NOT_EXISTS_SHIFT_ID("963"),
     PURCHASE_ITEMS_REQUIRED("4229"),
     DISPOSAL_REASON_REQUIRED("4230"),
-    CASH_OVERPAY_ONLY_FOR_CASH("4231");
+    CASH_OVERPAY_ONLY_FOR_CASH("4231"),
+    SEPAY_NOT_CONFIGURED("4232");
 
     private final String code;
 }
